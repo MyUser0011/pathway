@@ -21,3 +21,12 @@ describe("baseline", () => {
     expect(JSON.stringify(subjects)).toBe(before);
   });
 });
+it("fixes clock, minors and California scope", () => {
+  expect(deadline("IE")),toBe("2026-12-03T20:40:00.000Z");
+  expect([get("IE").minors, get("IE"),highRisk, get("US-CA").notifiable]).toEqual([1, true, 2]);
+});
+it("overdue notify needs a delay reason", () => {
+  let r = applyAction(get("BG"), "assess", { owner: "DPO" });
+  r = applyAction(r.item, "decide", { decision: "notify", rationale: "Risk" });
+  expect(applyAction(r.item, "notify").error).toMatch(/delay/);
+});
