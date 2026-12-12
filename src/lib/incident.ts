@@ -10,7 +10,7 @@ export const DPA_EFFECTIVE = "2026-11-25T00:00:00+01:00";
 export const TICKET_AWARE_AT = "2026-12-02T09:10:00+01:00";
 export const SCENARIO_NOW = "2026-12-04T10:00:00+01:00";
 export const EVIDENCE = [
-  { source: "ticket", at: TICKET_AWARE_AT },
+  { source: "commit", at: "2026-11-30T21:40:00+01:00"},
 ];
 export const awareAt = EVIDENCE.map((e) => e.at).sort((a, b) => +new Date(a) - +new Date(b))[0];
 const H = 3600_000;
@@ -26,20 +26,20 @@ export function ageOn(dob: string, on: string) {
 export function summarise(list: Subject[] = subjects): Item[] {
   return Object.entries(matrix.regimes).map(([key, r]) => {
     const rows = list.filter((s) => s.crm_country === key);
-    const minors = rows.filter((s) => ageOn(s.dob_crm, SCENARIO_NOW) < 18).length;
+    const minors = rows.filter((s) => ageOn(s.dob_app, SCENARIO_NOW) < 18).length;
     const govId = rows.filter((s) => /\bDL[:# -]/i.test(s.notes)).length;
     return {
       key, label: r.label, authority: r.authority, subjects: rows.length,
-      notifiable: key === "OTHER" ? 0 : rows.length,
+      notifiable: key === "US-CA" ? govId : rows.length,
       preDpa: rows.filter((s) => new Date(s.logged_at) < new Date(DPA_EFFECTIVE)).length,
-      minors, govId, highRisk: false, state: "Detected" as State,
+      minors, govId, highRisk: minors > 0 || govId > 0, state: "Detected" as State,
     };
   });
 }
 
 export function deadline(key: string): string | null {
   if (!(matrix.regimes as any)[key].clock) return null;
-  return new Date(new Date(TICKET_AWARE_AT).getTime() + matrix.clock_hours * H).toISOString();
+  return new Date(new Date(awareAt).getTime() + matrix.clock_hours * H).toISOString();
 }
 
 export function clockStatus(dl: string | null, now = SCENARIO_NOW) {
@@ -68,11 +68,11 @@ export function applyAction(item: Item, action: string, p: Partial<Item> = {}, a
   const err =
     (action === "assess" && !n.owner && "Owner required") ||
     (action === "decide" && (!n.decision || !n.rationale) && "Decision and rationale required") ||
-    // add guard 1 here
+    (action === "decide" && n.highRisk && !n.subjectNotice && "Subject notice decision required") || 
     (action === "justify-delay" && !late && "Not overdue, no delay to justify") ||
     (action === "justify-delay" && !n.delayReason && "Delay reason required") ||
     (action === "notify" && n.decision !== "notify" && "Decision was not to notify") ||
-    // add guard 2 here
+    (action === "notify" && late && item.state !== DELAYED && "Overdue: record the delay reason first") ||
     (action === "close" && n.decision === "notify" && item.state !== "Notified" && "Notify before closing");
   if (err) return { item, error: err };
   return { item: { ...n, state: step.to }, audit: { key, at: now, actor: n.owner ?? "unknown", action, jurisdiction: item.key } };
