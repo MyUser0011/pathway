@@ -1,0 +1,2 @@
+# Setup before recording (keep off screen)
+See the chat setup guide. Order: baseline deploy with no variables; add LOG_SINK_URL=https://logvault.example.test/ingest and LOG_BODIES=1 (Production + Preview); push v2.7.0 (main), feat/enroll-v2 (branch), v2.7.1 (main); edit LOG_BODIES to 0; push fix/remove-body-logging (branch, commit message "remove body logging, saw parent emails in logs [2026-11-30 21:40 WAT]"), then v2.7.3 (main); make 2 spare previews. Probe v2.7.0, v2.7.1 and feat/enroll-v2 at /api/probe: each must show bodies=ON sink=SET.

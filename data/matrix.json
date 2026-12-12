@@ -1,0 +1,10 @@
+{"clock_hours":72,"due_soon_hours":24,"high_risk":{"minor_under":18,"gov_id":true,"subjects_over":500},
+"note":"SIMULATED rule set for training only. Not legal advice.",
+"regimes":{
+"NG":{"label":"Nigeria","authority":"NDPC","clock":true,"rule":"Notify authority within 72h of awareness; notify data subjects without delay if high risk"},
+"IE":{"label":"EU - Ireland","authority":"Irish DPC","clock":true,"rule":"No EU establishment, so no one-stop-shop: notify each member-state authority within 72h; data subjects if high risk"},
+"DE":{"label":"EU - Germany","authority":"German state authority","clock":true,"rule":"As Ireland"},
+"FR":{"label":"EU - France","authority":"CNIL","clock":true,"rule":"As Ireland"},
+"GB":{"label":"United Kingdom","authority":"ICO","clock":true,"rule":"Notify ICO within 72h; data subjects if high risk"},
+"US-CA":{"label":"California","authority":"Affected residents","clock":false,"rule":"No fixed hours. Only residents whose name is combined with a listed element (e.g. driver's licence number) are notifiable"},
+"OTHER":{"label":"Other","authority":"None","clock":false,"rule":"No regime in scope; record the reason"}}}
